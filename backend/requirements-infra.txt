@@ -1,0 +1,4 @@
+# Optional dependencies for tests against isolated, real infrastructure.
+# The application remains SQLite-backed unless explicitly changed by code.
+-r requirements-dev.txt
+-r requirements-postgres.txt

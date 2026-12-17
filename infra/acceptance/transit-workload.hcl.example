@@ -1,0 +1,8 @@
+# Render per workload with the exact provisioned tenant key name.
+# Pre-create a non-exportable key. Update allows use on an existing key.
+path "transit/encrypt/tenant-example" {
+  capabilities = ["update"]
+}
+path "transit/decrypt/tenant-example" {
+  capabilities = ["update"]
+}

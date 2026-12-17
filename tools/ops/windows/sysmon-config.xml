@@ -1,0 +1,58 @@
+<!--
+  SENTINEL AI Sysmon configuration (H3.2). Kept small on purpose: the collector reads event 1
+  (process start, with MD5 + SHA-256 hashes) and event 3 (network connection).
+  Network events from browsers, Windows Update/Defender and system services are excluded: they are
+  very frequent and rarely interesting; everything else that connects out is recorded.
+  Other Sysmon event types are switched off (an empty "include" rule logs nothing).
+-->
+<Sysmon schemaversion="4.50">
+  <HashAlgorithms>md5,sha256</HashAlgorithms>
+  <CheckRevocation/>
+  <EventFiltering>
+    <RuleGroup name="process" groupRelation="or">
+      <ProcessCreate onmatch="exclude"/>
+    </RuleGroup>
+    <RuleGroup name="network" groupRelation="or">
+      <NetworkConnect onmatch="exclude">
+        <DestinationIp condition="begin with">127.</DestinationIp>
+        <DestinationIp condition="is">::1</DestinationIp>
+        <Image condition="end with">\chrome.exe</Image>
+        <Image condition="end with">\msedge.exe</Image>
+        <Image condition="end with">\firefox.exe</Image>
+        <Image condition="end with">\MsMpEng.exe</Image>
+        <Image condition="end with">\MpCmdRun.exe</Image>
+        <Image condition="end with">\NisSrv.exe</Image>
+        <Image condition="is">C:\Windows\System32\svchost.exe</Image>
+        <Image condition="is">C:\Windows\System32\lsass.exe</Image>
+        <Image condition="is">C:\Windows\System32\SearchIndexer.exe</Image>
+        <Image condition="end with">\OneDrive.exe</Image>
+        <Image condition="is">System</Image>
+        <!-- the SENTINEL collector's own uploads (otherwise each upload creates an event to upload: a loop).
+             All three must match; the address and port are filled in by tools/ops/ingest_gateway_setup.py. -->
+        <Rule name="sentinel-collector-uploads" groupRelation="and">
+          <Image condition="end with">python.exe</Image>
+          <DestinationIp condition="is">__SENTINEL_INGEST_IP__</DestinationIp>
+          <DestinationPort condition="is">__SENTINEL_INGEST_PORT__</DestinationPort>
+        </Rule>
+      </NetworkConnect>
+    </RuleGroup>
+    <RuleGroup name="off" groupRelation="or">
+      <ProcessTerminate onmatch="include"/>
+      <FileCreateTime onmatch="include"/>
+      <DriverLoad onmatch="include"/>
+      <ImageLoad onmatch="include"/>
+      <CreateRemoteThread onmatch="include"/>
+      <RawAccessRead onmatch="include"/>
+      <ProcessAccess onmatch="include"/>
+      <FileCreate onmatch="include"/>
+      <RegistryEvent onmatch="include"/>
+      <FileCreateStreamHash onmatch="include"/>
+      <PipeEvent onmatch="include"/>
+      <WmiEvent onmatch="include"/>
+      <DnsQuery onmatch="include"/>
+      <FileDelete onmatch="include"/>
+      <ClipboardChange onmatch="include"/>
+      <ProcessTampering onmatch="include"/>
+    </RuleGroup>
+  </EventFiltering>
+</Sysmon>

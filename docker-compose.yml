@@ -1,0 +1,70 @@
+# SENTINEL AI M0 development/test stack.
+# No paid cloud resources; all services run locally. Redpanda is optional
+# (profile "broker") because operational Kafka publishing is not required for M0.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_BOOTSTRAP_USER:-sentinel_bootstrap}
+      POSTGRES_PASSWORD: ${POSTGRES_BOOTSTRAP_PASSWORD:-sentinel_bootstrap_dev_pw}
+      POSTGRES_DB: sentinel
+      SENTINEL_OWNER_PASSWORD: ${SENTINEL_OWNER_PASSWORD:-sentinel_owner_dev_pw}
+      SENTINEL_APP_PASSWORD: ${SENTINEL_APP_PASSWORD:-sentinel_app_dev_pw}
+    volumes:
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_BOOTSTRAP_USER:-sentinel_bootstrap} -d sentinel"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+
+  migrate:
+    build: .
+    command: ["python", "-m", "backend.database.migrations"]
+    environment:
+      SENTINEL_DATABASE_BACKEND: postgresql
+      SENTINEL_POSTGRES_DSN: postgresql://sentinel_owner:${SENTINEL_OWNER_PASSWORD:-sentinel_owner_dev_pw}@postgres:5432/sentinel
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [internal]
+
+  api:
+    build: .
+    environment:
+      SENTINEL_DATABASE_BACKEND: postgresql
+      SENTINEL_POSTGRES_DSN: postgresql://sentinel_app:${SENTINEL_APP_PASSWORD:-sentinel_app_dev_pw}@postgres:5432/sentinel
+      SENTINEL_TENANT_CONTEXT_KEY_ID: ${SENTINEL_TENANT_CONTEXT_KEY_ID:-}
+      SENTINEL_TENANT_CONTEXT_SECRET_HEX: ${SENTINEL_TENANT_CONTEXT_SECRET_HEX:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).status == 200 else 1)"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [internal]
+
+  redpanda:
+    image: redpandadata/redpanda:latest
+    profiles: ["broker"]
+    command: ["redpanda", "start", "--overprovisioned", "--smp", "1", "--memory", "1G", "--reserve-memory", "0M", "--node-id", "0", "--check=false", "--kafka-addr", "PLAINTEXT://0.0.0.0:9092", "--advertise-kafka-addr", "PLAINTEXT://redpanda:9092"]
+    networks: [internal]
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  pgdata:
