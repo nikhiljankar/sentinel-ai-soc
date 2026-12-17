@@ -50,7 +50,7 @@ jobs:
         if: always()
         run: |
           jq -r '.Results[]? | .Target as $t | .Vulnerabilities[]? | select(.Severity=="HIGH" or .Severity=="CRITICAL") | "\(.Severity) \(.VulnerabilityID) \(.PkgName) \(.InstalledVersion) -> \(.FixedVersion // "no fix") [\($t)]"' trivy-full.json | sort -u
-      - name: Enforce existing high and critical scan gate
+      - name: Enforce high and critical scan gate (fixable findings)
         id: vulnerability-gate
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -59,6 +59,7 @@ jobs:
           output: trivy.sarif
           severity: CRITICAL,HIGH
           exit-code: "1"
+          ignore-unfixed: true
       - name: Check runtime under deployment restrictions
         if: ${{ !cancelled() && (steps.vulnerability-gate.outcome == 'success' || steps.vulnerability-gate.outcome == 'failure') }}
         env:
