@@ -4,3 +4,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Stay on the tested Python line (3.12.x); move to a new Python version
+      # only as a planned upgrade together with CI and the deployment hosts.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
