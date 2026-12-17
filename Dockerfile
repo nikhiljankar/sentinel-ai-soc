@@ -1,4 +1,4 @@
-FROM python:3.12.16-slim-trixie@sha256:4a68d3169325c47e1bafbb86425220f03fbdff6f079a419e8d39407183288217 AS prepared
+FROM python:3.15.3-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS prepared
 
 ARG DEBIAN_SECURITY_REPOSITORY=https://deb.debian.org/debian-security
 RUN printf 'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] %s trixie-security main\n' "$DEBIAN_SECURITY_REPOSITORY" > /tmp/trixie-security.list \
