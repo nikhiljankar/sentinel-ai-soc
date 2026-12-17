@@ -1,0 +1,8 @@
+# Render for the workload's approved tenant and single data purpose.
+# Pre-create the non-exportable key. Keep rotation with a separate identity.
+path "transit/encrypt/tenant-example.purpose-raw-evidence" {
+  capabilities = ["update"]
+}
+path "transit/decrypt/tenant-example.purpose-raw-evidence" {
+  capabilities = ["update"]
+}

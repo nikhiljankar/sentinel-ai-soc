@@ -1,0 +1,3 @@
+-- Authoritative role initialization is implemented by
+-- 00-sentinel-roles.sh in this directory. This file is intentionally empty
+-- to keep initialization idempotent and avoid duplicate role creation.

@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "dataset_id": "example-security-events",
+  "version": "2026.01",
+  "source": {
+    "identifier": "internal://synthetic-security-events",
+    "owner": "SENTINEL AI Data Governance",
+    "acquisition_method": "synthetic generation; metadata example only",
+    "acquired_at": "2026-11-14"
+  },
+  "license": {
+    "identifier": "SENTINEL-SYNTHETIC-1.0",
+    "permitted_uses": ["model_training", "evaluation", "shared_training"],
+    "review_reference": "GOV-EXAMPLE-001"
+  },
+  "attribution": {"required": false, "text": null},
+  "classification": "internal",
+  "approval": {
+    "status": "approved",
+    "approved_by": "data-governance-example",
+    "approved_at": "2026-11-14",
+    "reference": "GOV-EXAMPLE-001"
+  },
+  "checksum": {
+    "algorithm": "sha256",
+    "value": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "retention": {"policy": "example-policy", "retain_until": "2027-11-14", "indefinite_reason": null},
+  "tenant_data": {
+    "contains_tenant_data": false,
+    "explicit_authorization": false,
+    "authorization_reference": null
+  }
+}

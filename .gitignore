@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.venv/
+venv/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+*.token
+id_rsa
+id_ed25519
+
+# Databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.backup
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+build/
+
+# Operating system
+.DS_Store
+Thumbs.db
+.aider*
+.claude/
+
+backups/
+*.dump
+zap-report-*
